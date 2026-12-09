@@ -75,6 +75,16 @@
         '#b85c40', '#4c634e', '#d9a05b', '#8c4632', '#7f9a81', '#b07d3a', '#6e6960', '#a9563d'
     ];
 
+    // Task titles are user-entered; escape them before injecting into HTML.
+    function escHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+    function escAttr(s) {
+        return escHtml(s);
+    }
+
     // Safe calendar date helpers
     function parseDate(str) {
         if (!str) return null;
@@ -397,8 +407,8 @@
             <div class="flex items-center justify-between px-3 border-b border-slate-100 hover:bg-slate-50/70 transition text-xs select-none bg-white" style="height: ${rowHeight}px;">
                 <div class="flex items-center gap-1.5 min-w-0 pr-2" style="padding-left: ${isSub ? 20 : 0}px;">
                     ${task.is_milestone ? '<span class="text-amber-500 font-bold text-xs" title="Milestone">◆</span>' : priorityBadge}
-                    <span class="truncate font-semibold text-slate-800 cursor-pointer hover:text-blue-600" onclick="editTask('${task.id}')" title="${task.title}">
-                        ${task.title}
+                    <span class="truncate font-semibold text-slate-800 cursor-pointer hover:text-blue-600" onclick="editTask('${task.id}')" title="${escAttr(task.title)}">
+                        ${escHtml(task.title)}
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 text-slate-400">
@@ -418,19 +428,25 @@
                 <!-- Task Bar or Milestone Marker -->
                 ${task.is_milestone ? `
                     <div onclick="editTask('${task.id}')"
-                        title="Milestone: ${task.title} (${task.due_date || task.start_date})"
+                        title="Milestone: ${escAttr(task.title)} (${task.due_date || task.start_date})"
                         class="absolute top-2 w-4 h-4 rotate-45 bg-amber-500 border border-amber-600 shadow-sm cursor-pointer hover:scale-125 transition z-10"
                         style="left: ${barLeft + (colWidth / 2) - 8}px;">
                     </div>
                 ` : `
                     <div onclick="editTask('${task.id}')"
-                        title="${task.title} | ${task.start_date || 'No start'} → ${task.due_date || 'No due'} (${calendarDays}d, ${prog}%)"
+                        title="${escAttr(task.title)} | ${task.start_date || 'No start'} → ${task.due_date || 'No due'} (${calendarDays}d, ${prog}%)"
                         class="absolute top-1.5 h-6 rounded-md shadow-xs overflow-hidden cursor-pointer hover:brightness-105 hover:ring-2 hover:ring-blue-400 transition flex items-center px-2 text-[10px] font-bold text-white select-none z-10"
                         style="left: ${barLeft}px; width: ${barWidth}px; background-color: ${color};">
                         
                         <div class="absolute inset-y-0 left-0 bg-white/25" style="width: ${prog}%;"></div>
-                        <span class="relative z-10 truncate text-[10px] drop-shadow-xs">${task.title}</span>
+                        ${barWidth >= task.title.length * 6 + 16
+                            ? `<span class="relative z-10 truncate text-[10px] drop-shadow-xs">${escHtml(task.title)}</span>`
+                            : ''}
                     </div>
+                    ${barWidth >= task.title.length * 6 + 16 ? '' : `
+                    <span class="absolute top-2.5 text-[10px] font-semibold text-slate-500 whitespace-nowrap pointer-events-none z-10" style="left: ${barLeft + barWidth + 6}px;">
+                        ${escHtml(task.title)}
+                    </span>`}
                 `}
             </div>`;
         });
