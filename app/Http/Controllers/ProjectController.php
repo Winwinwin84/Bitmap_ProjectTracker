@@ -6,7 +6,6 @@ use App\Models\Project;
 use App\Services\ProjectService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 class ProjectController extends Controller
 {
@@ -19,6 +18,7 @@ class ProjectController extends Controller
 
         $tab = $request->query('tab', 'dashboard');
         $stats = $this->projectService->computeStats($project);
+        $allProjects = Project::orderBy('created_at')->get();
 
         // Sorting tasks hierarchically
         $tasks = $project->tasks;
@@ -30,6 +30,7 @@ class ProjectController extends Controller
 
         return view('tracker', compact(
             'project',
+            'allProjects',
             'tab',
             'stats',
             'tasks',
@@ -67,9 +68,10 @@ class ProjectController extends Controller
         $project = $this->projectService->getActiveProject();
         $data = $this->projectService->exportToJson($project);
 
-        $fileName = 'project_data_' . date('Ymd_His') . '.json';
+        $fileName = 'project_data_'.date('Ymd_His').'.json';
+
         return response()->json($data, 200, [
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
         ]);
     }
 
@@ -82,12 +84,12 @@ class ProjectController extends Controller
         $content = file_get_contents($request->file('json_file')->getRealPath());
         $data = json_decode($content, true);
 
-        if (!$data || !isset($data['name'])) {
+        if (! $data || ! isset($data['name'])) {
             return back()->with('error', 'Invalid project JSON format.');
         }
 
         // Wipe current records and seed new
-        $seeder = new DatabaseSeeder();
+        $seeder = new DatabaseSeeder;
         $seeder->seedFromData($data);
 
         return redirect()->route('project.index')->with('success', 'Project imported successfully.');
@@ -95,7 +97,7 @@ class ProjectController extends Controller
 
     public function newFromTemplate()
     {
-        $seeder = new DatabaseSeeder();
+        $seeder = new DatabaseSeeder;
         $seeder->seedDefaultTemplate();
 
         return redirect()->route('project.index', ['tab' => 'setup'])->with('success', 'Created project from automation template.');
