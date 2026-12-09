@@ -23,15 +23,17 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Project picker landing page
+    Route::get('/', [PlanController::class, 'index'])->name('plans.index');
+
     // Main Project View
-    Route::get('/', [ProjectController::class, 'index'])->name('project.index');
+    Route::get('/tracker', [ProjectController::class, 'index'])->name('project.index');
     Route::post('/project/update', [ProjectController::class, 'update'])->name('project.update');
     Route::get('/project/export', [ProjectController::class, 'exportJson'])->name('project.export');
     Route::post('/project/import', [ProjectController::class, 'importJson'])->name('project.import');
     Route::post('/project/template', [ProjectController::class, 'newFromTemplate'])->name('project.template');
 
-    // Plans: project picker, switch tracked plan / create one from the shared registry
-    Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+    // Plans: switch tracked plan / create one from the shared registry
     Route::get('/plans/switch/{id}', [PlanController::class, 'switch'])->name('plans.switch');
     Route::get('/plans/create', [PlanController::class, 'create'])->name('plans.create');
     Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
