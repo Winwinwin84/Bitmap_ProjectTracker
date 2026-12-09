@@ -11,23 +11,6 @@
 
     <!-- Vite compiled styles and scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <!-- Offline Tailwind CSS distribution fallback -->
-    <script src="{{ asset('js/tailwindcss.js') }}"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', '"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                    }
-                }
-            }
-        }
-    </script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex items-center justify-center px-4">
 

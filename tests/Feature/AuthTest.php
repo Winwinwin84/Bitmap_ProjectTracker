@@ -34,7 +34,7 @@ class AuthTest extends TestCase
             'password' => 'change-me-now',
         ]);
 
-        $response->assertRedirect(route('project.index'));
+        $response->assertRedirect(route('plans.index'));
         $this->assertAuthenticated();
     }
 
@@ -89,7 +89,7 @@ class AuthTest extends TestCase
             'password' => 'hub-password',
         ]);
 
-        $response->assertRedirect(route('project.index'));
+        $response->assertRedirect(route('plans.index'));
         $this->assertAuthenticatedAs(User::where('staff_id', 'STF-042')->firstOrFail());
     }
 

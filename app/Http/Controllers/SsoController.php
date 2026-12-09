@@ -31,7 +31,7 @@ class SsoController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('project.index');
+        return redirect()->route('plans.index');
     }
 
     /**

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\User;
+use App\Services\ProjectImportService;
 use App\Services\ProjectService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\Request;
@@ -14,17 +16,24 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         $project = $this->projectService->getActiveProject();
-        $project->load(['phases', 'groups', 'teamUsers', 'tasks', 'comments', 'attachments']);
+        $project->load(['phases', 'groups', 'tasks.assignees', 'tasks.assignedGroups', 'tasks.attachments', 'comments', 'attachments']);
 
         $tab = $request->query('tab', 'dashboard');
         $stats = $this->projectService->computeStats($project);
         $allProjects = Project::orderBy('created_at')->get();
 
         // Sorting tasks hierarchically
-        $tasks = $project->tasks;
+        $tasks = $project->tasks->map(function ($task) {
+            // Expose pivot relations in the shape the task-modal JS expects.
+            $task->setAttribute('assignee_ids', $task->assignees->pluck('id')->map(fn ($id) => (string) $id)->all());
+            $task->setAttribute('group_ids', $task->assignedGroups->pluck('id')->all());
+            $task->setAttribute('attachment_ids', $task->attachments->pluck('id')->all());
+
+            return $task;
+        });
         $phases = $project->phases;
         $groups = $project->groups;
-        $users = $project->teamUsers;
+        $users = User::where('active', true)->orderBy('name')->get();
         $comments = $project->comments;
         $attachments = $project->attachments;
 
@@ -88,9 +97,8 @@ class ProjectController extends Controller
             return back()->with('error', 'Invalid project JSON format.');
         }
 
-        // Wipe current records and seed new
-        $seeder = new DatabaseSeeder;
-        $seeder->seedFromData($data);
+        // Upsert the snapshot's records through the import service.
+        app(ProjectImportService::class)->import($data);
 
         return redirect()->route('project.index')->with('success', 'Project imported successfully.');
     }

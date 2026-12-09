@@ -16,6 +16,27 @@ class PlanController extends Controller
 {
     public function __construct(protected ProjectService $projectService) {}
 
+    /**
+     * "Your Projects" landing page: one card per tracked plan with
+     * progress, shown right after login.
+     */
+    public function index()
+    {
+        $plans = Project::orderBy('created_at')->get()->map(function (Project $project) {
+            $stats = $this->projectService->computeStats($project);
+
+            return (object) [
+                'project' => $project,
+                'progress' => $stats['overallProgress'],
+                'totalTasks' => $stats['totalTasks'],
+                'completedTasks' => $stats['completedTasks'],
+                'blockedTasks' => $stats['blockedTasks'],
+            ];
+        });
+
+        return view('plans.index', compact('plans'));
+    }
+
     public function switch(Request $request, string $id): RedirectResponse
     {
         $project = Project::findOrFail($id);

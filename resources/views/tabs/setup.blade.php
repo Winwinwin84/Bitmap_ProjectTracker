@@ -147,57 +147,27 @@
             </form>
         </div>
 
-        <!-- Team Members Directory -->
+        <!-- Staff Directory (from Staff Hub) -->
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
             <div>
                 <div class="mb-4 pb-3 border-b border-slate-100">
                     <h2 class="text-base font-bold text-slate-900">Team Directory</h2>
-                    <p class="text-xs text-slate-500">Engineers, technicians, and project coordinators</p>
+                    <p class="text-xs text-slate-500">Staff accounts are managed in Staff Hub — accounts added there appear here after their first sign-in.</p>
                 </div>
 
-                <div class="divide-y divide-slate-100 max-h-60 overflow-y-auto mb-6">
+                <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
                     @forelse($users as $user)
                         <div class="py-2.5 flex items-center justify-between text-xs">
                             <div>
                                 <div class="font-bold text-slate-800">{{ $user->name }}</div>
-                                <div class="text-[11px] text-slate-400">{{ $user->role ?: 'Engineer' }} • {{ $user->group?->name ?: 'General' }} • {{ $user->email }}</div>
+                                <div class="text-[11px] text-slate-400">{{ $user->username ?: $user->email }} • {{ ucfirst($user->role) }}</div>
                             </div>
-                            <form action="{{ route('setup.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Remove team member?')" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-xs text-rose-500 hover:text-rose-700">Remove</button>
-                            </form>
                         </div>
                     @empty
-                        <div class="py-6 text-center text-xs text-slate-400">No team members added yet.</div>
+                        <div class="py-6 text-center text-xs text-slate-400">No staff have signed in yet.</div>
                     @endforelse
                 </div>
             </div>
-
-            <!-- Add User Form -->
-            <form action="{{ route('setup.users.store') }}" method="POST" class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 grid grid-cols-2 gap-2 text-xs">
-                @csrf
-                <div>
-                    <input type="text" name="name" required placeholder="Full Name" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
-                </div>
-                <div>
-                    <input type="text" name="role" placeholder="Role (e.g. PLC Programmer)" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
-                </div>
-                <div>
-                    <select name="group_id" class="w-full px-2 py-1.5 border border-slate-200 rounded-lg bg-white text-xs">
-                        <option value="">Select Group...</option>
-                        @foreach($groups as $g)
-                            <option value="{{ $g->id }}">{{ $g->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <input type="email" name="email" placeholder="Email Address" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
-                </div>
-                <div class="col-span-2">
-                    <button type="submit" class="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Add Member</button>
-                </div>
-            </form>
         </div>
 
     </div>

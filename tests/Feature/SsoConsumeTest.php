@@ -23,7 +23,7 @@ class SsoConsumeTest extends TestCase
 
         $response = $this->get('/sso/consume?token='.$this->makeToken(['sub' => 'STAFF-042', 'email' => $user->email]));
 
-        $response->assertRedirect(route('project.index'));
+        $response->assertRedirect(route('plans.index'));
         $this->assertAuthenticatedAs($user);
     }
 
@@ -36,7 +36,7 @@ class SsoConsumeTest extends TestCase
             'role' => 'staff',
         ]));
 
-        $response->assertRedirect(route('project.index'));
+        $response->assertRedirect(route('plans.index'));
 
         $user = User::where('staff_id', 'STAFF-777')->firstOrFail();
         $this->assertSame('New Engineer', $user->name);
@@ -65,7 +65,7 @@ class SsoConsumeTest extends TestCase
     {
         $token = $this->makeToken(['sub' => 'STAFF-042', 'email' => 'admin@bitmap.local']);
 
-        $this->get('/sso/consume?token='.$token)->assertRedirect(route('project.index'));
+        $this->get('/sso/consume?token='.$token)->assertRedirect(route('plans.index'));
         $this->post('/logout');
 
         $this->get('/sso/consume?token='.$token)->assertForbidden();

@@ -8,18 +8,6 @@
 
     <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="{{ asset('js/tailwindcss.js') }}"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', '"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
@@ -33,6 +21,7 @@
             </div>
 
             <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-sm font-medium">
+                <a href="{{ route('plans.index') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('plans.index') ? 'bg-white text-blue-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900' }}">Plans</a>
                 <a href="{{ route('project.index') }}" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Tracker</a>
                 <a href="{{ route('registry.customers') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('registry.customers*') ? 'bg-white text-blue-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900' }}">Customers</a>
                 <a href="{{ route('registry.projects') }}" class="px-3 py-1.5 rounded-lg {{ request()->routeIs('registry.projects*') ? 'bg-white text-blue-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900' }}">Projects</a>

@@ -32,7 +32,7 @@ class AuthController extends Controller
         if (Auth::attempt(['username' => $username, 'password' => $credentials['password'], 'active' => true], $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('project.index'));
+            return redirect()->intended(route('plans.index'));
         }
 
         // Not a local match: ask Staff Hub (source of truth for staff accounts)
@@ -41,7 +41,7 @@ class AuthController extends Controller
             Auth::login($user, $remember);
             $request->session()->regenerate();
 
-            return redirect()->intended(route('project.index'));
+            return redirect()->intended(route('plans.index'));
         }
 
         return back()->withErrors([

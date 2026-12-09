@@ -129,10 +129,10 @@
                             @forelse($users as $u)
                                 <label class="flex items-center gap-2 cursor-pointer select-none">
                                     <input type="checkbox" name="assignee_ids[]" value="{{ $u->id }}" class="assignee-checkbox rounded border-slate-300 text-blue-600">
-                                    <span>{{ $u->name }} ({{ $u->role ?: 'Engineer' }})</span>
+                                    <span>{{ $u->name }} <span class="text-slate-400">({{ $u->username ?: $u->email }})</span></span>
                                 </label>
                             @empty
-                                <div class="text-slate-400 py-1">No users defined. Add team members in Setup.</div>
+                                <div class="text-slate-400 py-1">No staff accounts yet — accounts appear here after their first Staff Hub sign-in.</div>
                             @endforelse
                         </div>
                     </div>
@@ -166,7 +166,7 @@
                     @csrf
                     <input type="hidden" name="task_id" id="comment_task_id" value="">
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="text" name="author" value="{{ $project->project_manager ?: 'Coordinator' }}" required placeholder="Author" class="px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <input type="text" name="author" value="{{ auth()->user()->name }}" required placeholder="Author" class="px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
                         <select name="type" class="px-3 py-1.5 border border-slate-200 rounded-lg bg-white">
                             <option value="Progress">Progress</option>
                             <option value="Issue">Issue / Risk</option>

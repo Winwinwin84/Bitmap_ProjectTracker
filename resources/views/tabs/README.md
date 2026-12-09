@@ -13,7 +13,7 @@ The `resources/views/tabs` directory houses the core workspace tab views providi
   - `setup.blade.php`: Administrative management interface for project metadata, phases, functional groups, and personnel rosters.
 
 ## Invariants
-- All tab views receive `$project`, `$stats`, `$phases`, `$tasks`, `$groups`, and `$teamUsers` from `ProjectController::index`.
+- All tab views receive `$project`, `$stats`, `$phases`, `$tasks`, `$groups`, and `$users` (Staff Hub accounts) from `ProjectController::index`.
 - Recursive `task_row` rendering maintains cycle-safe hierarchy traversal.
 - Print layouts in `reports.blade.php` include `@media print` CSS rules for clean pagination.
 

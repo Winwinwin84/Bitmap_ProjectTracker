@@ -25,15 +25,15 @@ class AttachmentController extends Controller
         ]);
 
         $file = $request->file('file');
-        $id = 'att-' . Str::uuid();
-        $storedName = $id . '.' . $file->getClientOriginalExtension();
+        $id = 'att-'.Str::uuid();
+        $storedName = $id.'.'.$file->getClientOriginalExtension();
         $path = $file->storeAs('attachments', $storedName, 'public');
 
         $attachment = Attachment::create([
             'id' => $id,
             'project_id' => $project->id,
             'file_name' => $file->getClientOriginalName(),
-            'stored_path' => 'storage/' . $path,
+            'stored_path' => 'storage/'.$path,
             'file_size' => $file->getSize(),
             'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
             'uploaded_date' => now()->toIso8601String(),
@@ -41,15 +41,12 @@ class AttachmentController extends Controller
             'added_by' => $request->input('added_by', 'User'),
         ]);
 
-        // If taskId provided, add attachment id to task's attachment_ids array
+        // If a task was specified, link the attachment through the pivot.
         $taskId = $request->input('task_id');
         if ($taskId) {
             $task = Task::find($taskId);
             if ($task) {
-                $ids = $task->attachment_ids ?: [];
-                $ids[] = $id;
-                $task->attachment_ids = array_values(array_unique($ids));
-                $task->save();
+                $task->attachments()->attach($id);
             }
         }
 
@@ -85,15 +82,7 @@ class AttachmentController extends Controller
 
         Storage::disk('public')->delete($relativePath);
 
-        // Remove from task attachment_ids
-        $tasks = Task::where('project_id', $attachment->project_id)->get();
-        foreach ($tasks as $t) {
-            if ($t->attachment_ids && in_array($id, $t->attachment_ids)) {
-                $t->attachment_ids = array_values(array_diff($t->attachment_ids, [$id]));
-                $t->save();
-            }
-        }
-
+        // Pivot links disappear through the foreign-key cascade.
         $attachment->delete();
 
         return redirect()->back()->with('success', 'Attachment deleted.');
