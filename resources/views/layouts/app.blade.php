@@ -17,15 +17,15 @@
 <div class="flex min-h-screen">
 
     <!-- ============ Sidebar ============ -->
-    <aside class="hidden md:flex w-60 shrink-0 flex-col bg-slate-900 text-slate-300 no-print sticky top-0 h-screen">
+    <aside class="hidden md:flex w-60 shrink-0 flex-col bg-white border-r border-slate-200 text-slate-600 no-print sticky top-0 h-screen">
         <!-- Brand -->
-        <a href="{{ route('plans.index') }}" class="flex items-center gap-2.5 px-5 h-16 border-b border-white/10 hover:bg-white/5 transition">
+        <a href="{{ route('plans.index') }}" class="flex items-center gap-2.5 px-5 h-16 border-b border-slate-200 hover:bg-slate-50 transition">
             <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-500 to-indigo-400 flex items-center justify-center text-white shadow">
                 <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
             </div>
             <div class="leading-tight">
-                <div class="text-white font-bold text-sm tracking-tight">Bitmap Tracker</div>
-                <div class="text-[10px] text-slate-400 uppercase tracking-widest">Project Delivery</div>
+                <div class="text-slate-900 font-bold text-sm tracking-tight">Bitmap Tracker</div>
+                <div class="text-[10px] text-slate-500 uppercase tracking-widest">Project Delivery</div>
             </div>
         </a>
 
@@ -33,14 +33,14 @@
             <!-- Plans -->
             <div>
                 <div class="px-5 flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Plans</span>
-                    <a href="{{ route('plans.create') }}" class="text-[10px] font-bold text-blue-400 hover:text-blue-300" title="New plan from registry">＋ New</a>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Plans</span>
+                    <a href="{{ route('plans.create') }}" class="text-[10px] font-bold text-blue-600 hover:text-blue-700" title="New plan from registry">＋ New</a>
                 </div>
                 <div class="space-y-0.5 px-3">
                     @foreach(($allProjects ?? collect()) as $p)
                         <a href="{{ route('plans.switch', $p->id) }}"
-                           class="flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] transition {{ $p->id === $project->id ? 'bg-white/10 text-white font-semibold' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200' }}">
-                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $p->id === $project->id ? 'bg-blue-400' : 'bg-slate-600' }}"></span>
+                           class="flex items-center gap-2 px-2.5 py-2 rounded-full text-[13px] transition {{ $p->id === $project->id ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800' }}">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $p->id === $project->id ? 'bg-blue-500' : 'bg-slate-300' }}"></span>
                             <span class="truncate">{{ $p->name }}</span>
                         </a>
                     @endforeach
@@ -49,11 +49,11 @@
 
             <!-- Workspace nav -->
             <div>
-                <div class="px-5 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Workspace</div>
+                <div class="px-5 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Workspace</div>
                 <nav class="space-y-0.5 px-3">
                     @php
-                        $navItem = fn($active) => 'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition ' .
-                            ($active ? 'bg-blue-600/90 text-white font-semibold shadow-sm' : 'text-slate-400 hover:bg-white/5 hover:text-slate-200');
+                        $navItem = fn($active) => 'flex items-center gap-2.5 px-2.5 py-2 rounded-full text-[13px] transition ' .
+                            ($active ? 'bg-blue-600 text-white font-semibold shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800');
                     @endphp
                     <a href="{{ route('project.index', ['tab' => 'dashboard']) }}" class="{{ $navItem($tab === 'dashboard') }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -80,18 +80,18 @@
         </div>
 
         <!-- User footer -->
-        <div class="border-t border-white/10 p-4">
+        <div class="border-t border-slate-200 p-4">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center text-xs font-bold shrink-0" title="{{ auth()->user()->email }}">
+                <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0" title="{{ auth()->user()->email }}">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
                 <div class="flex-1 min-w-0 leading-tight">
-                    <div class="text-[13px] font-semibold text-white truncate">{{ auth()->user()->name }}</div>
-                    <div class="text-[10px] text-slate-500 uppercase tracking-wide">{{ auth()->user()->role }}</div>
+                    <div class="text-[13px] font-semibold text-slate-900 truncate">{{ auth()->user()->name }}</div>
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wide">{{ auth()->user()->role }}</div>
                 </div>
                 <form method="POST" action="{{ route('logout') }}" title="Sign out">
                     @csrf
-                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </button>
                 </form>
