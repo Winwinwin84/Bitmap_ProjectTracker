@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Phase;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,6 +116,63 @@ class TicketLinkTest extends TestCase
         ], ['X-Internal-Token' => 'test-internal-secret'])->assertStatus(404);
     }
 
+    public function test_completing_linked_task_logs_internal_note_on_ticket(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->makeLinkedProject();
+
+        $task = Task::create([
+            'id' => 'task-t1',
+            'project_id' => $project->id,
+            'phase_id' => 'phase-1',
+            'title' => 'Fix camera focus',
+            'status' => 'In Progress',
+            'progress' => 50,
+            'source_ticket_id' => 55,
+            'source_ticket_no' => 'TKT-2026-0055',
+        ]);
+
+        $this->patchJson("/tasks/{$task->id}/status", ['status' => 'Completed'])->assertOk();
+
+        $this->assertSame(1, DB::connection('ticketing')->table('work_logs')
+            ->where('ticket_id', 55)->where('action', 'Tracker Task')->count());
+
+        // Re-saving as Completed must not spam the ticket again.
+        $this->patchJson("/tasks/{$task->id}/status", ['status' => 'Completed'])->assertOk();
+        $this->assertSame(1, DB::connection('ticketing')->table('work_logs')
+            ->where('ticket_id', 55)->where('action', 'Tracker Task')->count());
+    }
+
+    public function test_task_row_shows_open_ticket_badge(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $project = $this->makeLinkedProject();
+
+        $ticketId = DB::connection('ticketing')->table('tickets')->insertGetId([
+            'ticket_no' => 'TKT-2026-0060',
+            'project_id' => $project->ticketing_project_id,
+            'company_id' => 1,
+            'title' => 'Jam on infeed',
+            'status' => 'In Progress',
+            'issued_at' => now(),
+        ], 'id');
+
+        Task::create([
+            'id' => 'task-t2',
+            'project_id' => $project->id,
+            'phase_id' => 'phase-1',
+            'title' => 'Rework infeed sensor',
+            'status' => 'In Progress',
+            'source_ticket_id' => $ticketId,
+            'source_ticket_no' => 'TKT-2026-0060',
+        ]);
+
+        $this->get('/tracker?tab=tasks')
+            ->assertOk()
+            ->assertSee('TKT-2026-0060')
+            ->assertSee('ticket In Progress');
+    }
+
     private function makeLinkedProject(bool $linked = true): Project
     {
         $ticketingProjectId = null;
@@ -170,6 +228,16 @@ class TicketLinkTest extends TestCase
             $t->string('title');
             $t->string('status')->default('Open');
             $t->timestamp('issued_at')->nullable();
+        });
+        Schema::connection('ticketing')->create('work_logs', function (Blueprint $t) {
+            $t->increments('id');
+            $t->unsignedInteger('ticket_id');
+            $t->unsignedInteger('author_id')->nullable();
+            $t->string('action')->default('Work Done');
+            $t->text('work_done')->default('');
+            $t->text('internal_note')->default('');
+            $t->string('visibility')->default('customer');
+            $t->timestamp('created_at')->nullable();
         });
     }
 }
