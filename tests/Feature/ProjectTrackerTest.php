@@ -3,16 +3,25 @@
 namespace Tests\Feature;
 
 use App\Models\Phase;
-use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Tests\TestCase;
 
 class ProjectTrackerTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(DatabaseSeeder::class);
+        $this->actingAs(User::firstOrFail());
+    }
+
     public function test_all_tabs_render_successfully(): void
     {
         foreach (['dashboard', 'tasks', 'gantt', 'reports', 'setup'] as $tab) {
-            $response = $this->get('/?tab=' . $tab);
+            $response = $this->get('/?tab='.$tab);
             $response->assertStatus(200);
             $response->assertSee('Bitmap Project Tracker');
         }
@@ -53,7 +62,7 @@ class ProjectTrackerTest extends TestCase
         $this->assertEquals('In Progress', $task->status);
 
         // 2. Quick status update
-        $statusResponse = $this->patch('/tasks/' . $task->id . '/status', [
+        $statusResponse = $this->patch('/tasks/'.$task->id.'/status', [
             'status' => 'Completed',
         ]);
         $statusResponse->assertRedirect();
@@ -63,7 +72,7 @@ class ProjectTrackerTest extends TestCase
         $this->assertEquals(100, $task->progress);
 
         // 3. Delete task
-        $deleteResponse = $this->delete('/tasks/' . $task->id);
+        $deleteResponse = $this->delete('/tasks/'.$task->id);
         $deleteResponse->assertRedirect();
 
         $this->assertNull(Task::find($task->id));

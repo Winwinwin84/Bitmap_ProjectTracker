@@ -9,6 +9,7 @@ use App\Models\Phase;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\TeamUser;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -16,11 +17,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->ensureDefaultAdmin();
+
         $jsonPath = base_path('project_data.json');
         if (file_exists($jsonPath)) {
             $data = json_decode(file_get_contents($jsonPath), true);
-            if ($data && !empty($data['id'])) {
+            if ($data && ! empty($data['id'])) {
                 $this->seedFromData($data);
+
                 return;
             }
         }
@@ -42,7 +46,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        if (!empty($data['groups'])) {
+        if (! empty($data['groups'])) {
             foreach ($data['groups'] as $g) {
                 Group::updateOrCreate(
                     ['id' => $g['id'], 'project_id' => $project->id],
@@ -51,7 +55,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!empty($data['phases'])) {
+        if (! empty($data['phases'])) {
             foreach ($data['phases'] as $p) {
                 Phase::updateOrCreate(
                     ['id' => $p['id'], 'project_id' => $project->id],
@@ -66,7 +70,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!empty($data['users'])) {
+        if (! empty($data['users'])) {
             foreach ($data['users'] as $u) {
                 TeamUser::updateOrCreate(
                     ['id' => $u['id'], 'project_id' => $project->id],
@@ -81,7 +85,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!empty($data['tasks'])) {
+        if (! empty($data['tasks'])) {
             foreach ($data['tasks'] as $t) {
                 Task::updateOrCreate(
                     ['id' => $t['id'], 'project_id' => $project->id],
@@ -108,7 +112,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!empty($data['comments'])) {
+        if (! empty($data['comments'])) {
             foreach ($data['comments'] as $c) {
                 Comment::updateOrCreate(
                     ['id' => $c['id'], 'project_id' => $project->id],
@@ -122,7 +126,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!empty($data['attachmentRegistry'])) {
+        if (! empty($data['attachmentRegistry'])) {
             foreach ($data['attachmentRegistry'] as $a) {
                 Attachment::updateOrCreate(
                     ['id' => $a['id'], 'project_id' => $project->id],
@@ -142,7 +146,7 @@ class DatabaseSeeder extends Seeder
 
     public function seedDefaultTemplate(): void
     {
-        $projectId = 'project-' . Str::uuid();
+        $projectId = 'project-'.Str::uuid();
         $project = Project::create([
             'id' => $projectId,
             'name' => 'Automation Project Tracker',
@@ -176,5 +180,24 @@ class DatabaseSeeder extends Seeder
         foreach ($phases as $p) {
             Phase::create(array_merge($p, ['project_id' => $project->id]));
         }
+    }
+
+    /**
+     * Ensure at least one admin account exists so the tracker is never locked out.
+     * Override the bootstrap credentials via ADMIN_EMAIL / ADMIN_PASSWORD in .env.
+     */
+    protected function ensureDefaultAdmin(): void
+    {
+        if (User::count() > 0) {
+            return;
+        }
+
+        User::create([
+            'name' => 'Administrator',
+            'email' => env('ADMIN_EMAIL', 'admin@bitmap.local'),
+            'password' => env('ADMIN_PASSWORD', 'change-me-now'),
+            'role' => 'admin',
+            'active' => true,
+        ]);
     }
 }
