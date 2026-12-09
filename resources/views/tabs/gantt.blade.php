@@ -402,7 +402,7 @@
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 text-slate-400">
-                    <span class="text-[10px] font-medium">${task.duration_days ?? durationDays}d</span>
+                    <span class="text-[10px] font-medium">${task.duration_days || calendarDays}d</span>
                     <span class="text-[10px] font-bold ${prog === 100 ? 'text-emerald-600' : 'text-slate-600'}">${prog}%</span>
                 </div>
             </div>`;
@@ -424,7 +424,7 @@
                     </div>
                 ` : `
                     <div onclick="editTask('${task.id}')"
-                        title="${task.title} | ${task.start_date || 'No start'} → ${task.due_date || 'No due'} (${durationDays}d, ${prog}%)"
+                        title="${task.title} | ${task.start_date || 'No start'} → ${task.due_date || 'No due'} (${calendarDays}d, ${prog}%)"
                         class="absolute top-1.5 h-6 rounded-md shadow-xs overflow-hidden cursor-pointer hover:brightness-105 hover:ring-2 hover:ring-blue-400 transition flex items-center px-2 text-[10px] font-bold text-white select-none z-10"
                         style="left: ${barLeft}px; width: ${barWidth}px; background-color: ${color};">
                         
