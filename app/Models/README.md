@@ -7,7 +7,6 @@ The `app/Models` component defines the Eloquent ORM entity layer for **Bitmap Pr
 - `App\Models\Project`:
   - `phases()`: HasMany `Phase`
   - `groups()`: HasMany `Group`
-  - `teamUsers()`: HasMany `TeamUser`
   - `tasks()`: HasMany `Task`
   - `comments()`: HasMany `Comment`
   - `attachments()`: HasMany `Attachment`
@@ -17,14 +16,15 @@ The `app/Models` component defines the Eloquent ORM entity layer for **Bitmap Pr
   - `parent()`: BelongsTo `Task` (nullable parent task)
   - `children()`: HasMany `Task` (hierarchical subtasks)
   - `comments()`: HasMany `Comment`
+  - `assignees()`: BelongsToMany `User` (pivot `task_assignees`)
+  - `assignedGroups()`: BelongsToMany `Group` (pivot `task_groups`)
+  - `dependencies()` / `dependents()`: BelongsToMany `Task` (pivot `task_dependencies`)
+  - `attachments()`: BelongsToMany `Attachment` (pivot `task_attachments`)
 - `App\Models\Phase`:
   - `project()`: BelongsTo `Project`
   - `tasks()`: HasMany `Task`
 - `App\Models\Group`:
   - `project()`: BelongsTo `Project`
-- `App\Models\TeamUser`:
-  - `project()`: BelongsTo `Project`
-  - `group()`: BelongsTo `Group`
 - `App\Models\Comment`:
   - `project()`: BelongsTo `Project`
   - `task()`: BelongsTo `Task`
@@ -36,8 +36,9 @@ The `app/Models` component defines the Eloquent ORM entity layer for **Bitmap Pr
 - Foreign key cascading deletion is enforced across all tables against `projects.id`.
 - Task `status` values conform to: `'Not Started'`, `'In Progress'`, `'Blocked / On Hold'`, `'Pending Review'`, `'Completed'`.
 - Task `priority` values conform to: `'Low'`, `'Medium'`, `'High'`, `'Critical'`.
+- Task assignments, groups, dependencies and attachment links are pivot tables (`task_assignees`, `task_groups`, `task_dependencies`, `task_attachments`); assignees reference `users.id` (Staff Hub accounts).
 - JSON-casted fields:
-  - `Task::$casts`: `assignee_ids` => `array`, `group_ids` => `array`, `dependencies` => `array`, `attachment_ids` => `array`, `is_milestone` => `boolean`.
+  - `Task::$casts`: `is_milestone` => `boolean`.
   - `Project::$casts`: `settings` => `array`.
 
 ## Side Effects

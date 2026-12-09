@@ -17,16 +17,16 @@ class CommentController extends Controller
 
         $validated = $request->validate([
             'task_id' => 'nullable|string',
-            'author' => 'required|string|max:255',
+            'author' => 'nullable|string|max:255',
             'text' => 'required|string',
             'type' => 'required|string|in:Note,Progress,Issue,Decision',
         ]);
 
         $comment = Comment::create([
-            'id' => 'comment-' . Str::uuid(),
+            'id' => 'comment-'.Str::uuid(),
             'project_id' => $project->id,
-            'task_id' => !empty($validated['task_id']) ? $validated['task_id'] : null,
-            'author' => $validated['author'],
+            'task_id' => ! empty($validated['task_id']) ? $validated['task_id'] : null,
+            'author' => ! empty($validated['author']) ? $validated['author'] : auth()->user()->name,
             'text' => $validated['text'],
             'type' => $validated['type'],
         ]);

@@ -30,7 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/project/import', [ProjectController::class, 'importJson'])->name('project.import');
     Route::post('/project/template', [ProjectController::class, 'newFromTemplate'])->name('project.template');
 
-    // Plans: switch tracked plan / create one from the shared registry
+    // Plans: project picker, switch tracked plan / create one from the shared registry
+    Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
     Route::get('/plans/switch/{id}', [PlanController::class, 'switch'])->name('plans.switch');
     Route::get('/plans/create', [PlanController::class, 'create'])->name('plans.create');
     Route::post('/plans', [PlanController::class, 'store'])->name('plans.store');
@@ -55,8 +56,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/setup/phases/{id}', [SetupController::class, 'deletePhase'])->name('setup.phases.destroy');
     Route::post('/setup/groups', [SetupController::class, 'addGroup'])->name('setup.groups.store');
     Route::delete('/setup/groups/{id}', [SetupController::class, 'deleteGroup'])->name('setup.groups.destroy');
-    Route::post('/setup/users', [SetupController::class, 'addUser'])->name('setup.users.store');
-    Route::delete('/setup/users/{id}', [SetupController::class, 'deleteUser'])->name('setup.users.destroy');
 
     // Comments
     Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');

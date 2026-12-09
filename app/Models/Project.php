@@ -36,11 +36,6 @@ class Project extends Model
         return $this->hasMany(Group::class)->orderBy('name');
     }
 
-    public function teamUsers(): HasMany
-    {
-        return $this->hasMany(TeamUser::class)->orderBy('name');
-    }
-
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class)->orderBy('start_date');

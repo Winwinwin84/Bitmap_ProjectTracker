@@ -68,6 +68,11 @@ class MultiProjectTest extends TestCase
         $this->get('/')->assertSee($seeded->name);
     }
 
+    public function test_plans_picker_lists_tracked_plans(): void
+    {
+        $this->get('/plans')->assertOk()->assertSee(Project::firstOrFail()->name);
+    }
+
     private function addCompany(string $name): int
     {
         DB::connection('ticketing')->table('companies')->insert(['name' => $name]);

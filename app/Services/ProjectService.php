@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Phase;
 use App\Models\Project;
 use App\Models\SharedProject;
+use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Str;
@@ -213,7 +214,7 @@ class ProjectService
 
     public function exportToJson(Project $project): array
     {
-        $project->load(['phases', 'groups', 'teamUsers', 'tasks', 'comments', 'attachments']);
+        $project->load(['phases', 'groups', 'tasks.assignees', 'tasks.assignedGroups', 'tasks.dependencies', 'tasks.attachments', 'comments', 'attachments']);
 
         return [
             'id' => $project->id,
@@ -236,31 +237,30 @@ class ProjectService
                 'parentId' => $t->parent_id,
                 'title' => $t->title,
                 'description' => $t->description ?? '',
-                'assigneeIds' => $t->assignee_ids ?? [],
-                'groupIds' => $t->group_ids ?? [],
+                'assigneeIds' => $t->assignees->pluck('id')->all(),
+                'groupIds' => $t->assignedGroups->pluck('id')->all(),
                 'startDate' => $t->start_date,
                 'dueDate' => $t->due_date,
                 'durationDays' => $t->duration_days,
                 'status' => $t->status,
                 'progress' => $t->progress,
                 'priority' => $t->priority,
-                'dependencies' => $t->dependencies ?? [],
+                'dependencies' => $t->dependencies->pluck('id')->all(),
                 'comments' => [],
                 'attachments' => [],
-                'attachmentIds' => $t->attachment_ids ?? [],
+                'attachmentIds' => $t->attachments->pluck('id')->all(),
                 'isMilestone' => (bool) $t->is_milestone,
                 'milestoneLabel' => $t->milestone_label ?? '',
                 'internalNotes' => $t->internal_notes ?? '',
                 'createdAt' => $t->created_at?->toIso8601String() ?? now()->toIso8601String(),
                 'updatedAt' => $t->updated_at?->toIso8601String() ?? now()->toIso8601String(),
             ])->values()->all(),
-            'users' => $project->teamUsers->map(fn ($u) => [
+            'users' => User::orderBy('name')->get()->map(fn ($u) => [
                 'id' => $u->id,
                 'name' => $u->name,
-                'role' => $u->role ?? '',
-                'groupId' => $u->group_id ?? '',
-                'email' => $u->email ?? '',
-                'active' => (bool) $u->active,
+                'username' => $u->username ?? '',
+                'email' => $u->email,
+                'role' => $u->role,
             ])->values()->all(),
             'groups' => $project->groups->map(fn ($g) => [
                 'id' => $g->id,
