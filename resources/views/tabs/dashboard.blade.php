@@ -209,6 +209,65 @@
 
     </div>
 
+    @if(! is_null($supportTickets))
+    <!-- Support Activity (ticketing system, read-only) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                <h2 class="text-base font-bold text-slate-900">Support Activity</h2>
+                <span class="text-xs text-slate-400">from the ticketing system</span>
+            </div>
+            <a href="{{ config('services.ticketing.url') }}" target="_blank" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Open Ticketing &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/50">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Open</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $supportTickets['open'] }}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/50">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">In Progress</div>
+                <div class="text-xl font-extrabold text-blue-600">{{ $supportTickets['inProgress'] }}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/50">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Customer</div>
+                <div class="text-xl font-extrabold text-amber-600">{{ $supportTickets['pendingCustomer'] }}</div>
+            </div>
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/50">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Resolved / Closed</div>
+                <div class="text-xl font-extrabold text-emerald-600">{{ $supportTickets['resolved'] }}</div>
+            </div>
+        </div>
+
+        @if($supportTickets['recent']->isEmpty())
+            <p class="text-xs text-slate-400 text-center py-4">No tickets logged for this project yet.</p>
+        @else
+            <div class="divide-y divide-slate-100">
+                @foreach($supportTickets['recent'] as $st)
+                    <a href="{{ config('services.ticketing.url') }}/tickets/{{ $st->id }}" target="_blank"
+                       class="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg transition">
+                        <div class="min-w-0 flex items-center gap-2.5">
+                            <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">{{ $st->ticket_no }}</span>
+                            <span class="text-xs font-semibold text-slate-800 truncate">{{ $st->title }}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full
+                                {{ $st->status === 'Open' ? 'bg-rose-50 text-rose-700' : '' }}
+                                {{ $st->status === 'In Progress' ? 'bg-blue-50 text-blue-700' : '' }}
+                                {{ $st->status === 'Pending Customer' ? 'bg-amber-50 text-amber-700' : '' }}
+                                {{ in_array($st->status, ['Resolved', 'Closed']) ? 'bg-emerald-50 text-emerald-700' : '' }}">
+                                {{ $st->status }}
+                            </span>
+                            <span class="text-[10px] text-slate-400 hidden sm:inline">{{ $st->issued_at?->diffForHumans() }}</span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </div>
+    @endif
+
     <!-- Recent Activity & Comments Stream -->
     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
         <div class="flex items-center justify-between mb-4">

@@ -29,6 +29,8 @@ class Task extends Model
         'is_milestone',
         'milestone_label',
         'internal_notes',
+        'source_ticket_id',
+        'source_ticket_no',
     ];
 
     protected $casts = [
