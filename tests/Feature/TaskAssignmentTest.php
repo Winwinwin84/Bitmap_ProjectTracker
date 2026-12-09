@@ -86,7 +86,7 @@ class TaskAssignmentTest extends TestCase
 
     public function test_setup_tab_lists_staff_accounts(): void
     {
-        $this->get('/?tab=setup')
+        $this->get('/tracker?tab=setup')
             ->assertOk()
             ->assertSee('Pen Lim');
     }

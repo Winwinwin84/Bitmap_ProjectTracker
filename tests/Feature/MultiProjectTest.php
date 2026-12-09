@@ -62,15 +62,15 @@ class MultiProjectTest extends TestCase
         $plan = Project::where('ticketing_project_id', $projectId)->firstOrFail();
 
         $this->get("/plans/switch/{$plan->id}")->assertRedirect(route('project.index'));
-        $this->get('/')->assertSee($plan->name);
+        $this->get('/tracker')->assertSee($plan->name);
 
         $this->get("/plans/switch/{$seeded->id}")->assertRedirect(route('project.index'));
-        $this->get('/')->assertSee($seeded->name);
+        $this->get('/tracker')->assertSee($seeded->name);
     }
 
     public function test_plans_picker_lists_tracked_plans(): void
     {
-        $this->get('/plans')->assertOk()->assertSee(Project::firstOrFail()->name);
+        $this->get('/')->assertOk()->assertSee(Project::firstOrFail()->name);
     }
 
     private function addCompany(string $name): int

@@ -21,7 +21,7 @@ class ProjectTrackerTest extends TestCase
     public function test_all_tabs_render_successfully(): void
     {
         foreach (['dashboard', 'tasks', 'gantt', 'reports', 'setup'] as $tab) {
-            $response = $this->get('/?tab='.$tab);
+            $response = $this->get('/tracker?tab='.$tab);
             $response->assertStatus(200);
             $response->assertSee('Bitmap Project Tracker');
         }

@@ -124,6 +124,6 @@ class AuthTest extends TestCase
     {
         $this->actingAs(User::firstOrFail());
 
-        $this->get('/')->assertStatus(200);
+        $this->get('/tracker')->assertStatus(200);
     }
 }
