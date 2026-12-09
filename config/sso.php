@@ -15,6 +15,10 @@ return [
 
     'secret' => env('SSO_SHARED_SECRET', ''),
 
+    // Staff Hub base URL; used for the shared-secret credential-check API
+    // fallback so Staff Hub accounts can sign in here directly.
+    'hub_url' => env('SSO_HUB_URL', ''),
+
     // Clock skew tolerance, in seconds.
     'leeway' => 5,
 

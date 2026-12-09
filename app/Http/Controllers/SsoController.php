@@ -74,6 +74,7 @@ class SsoController extends Controller
         // First launch for this staff member: provision a local account.
         return User::create([
             'name' => $payload['name'] ?? $staffId,
+            'username' => $payload['username'] ?? Str::lower(preg_replace('/[^A-Za-z0-9_-]/', '', $staffId) ?: 'user-'.$staffId),
             'email' => $payload['email'] ?? Str::lower($staffId).'@sso.local',
             'staff_id' => $staffId,
             'password' => Str::random(64),

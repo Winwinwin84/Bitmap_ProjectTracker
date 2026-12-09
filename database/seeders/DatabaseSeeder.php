@@ -194,6 +194,7 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'name' => 'Administrator',
+            'username' => env('ADMIN_USERNAME', 'admin'),
             'email' => env('ADMIN_EMAIL', 'admin@bitmap.local'),
             'password' => env('ADMIN_PASSWORD', 'change-me-now'),
             'role' => 'admin',
