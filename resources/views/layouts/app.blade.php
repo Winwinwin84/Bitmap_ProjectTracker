@@ -78,6 +78,24 @@
 
                 <!-- Actions: Export, Import, New Task, Storage Indicator -->
                 <div class="flex items-center gap-2">
+                    <!-- Signed-in staff chip -->
+                    <div class="hidden sm:flex items-center gap-2 pr-2 border-r border-slate-200">
+                        <div class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold" title="{{ auth()->user()->email }}">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                        <div class="leading-tight">
+                            <div class="text-xs font-semibold text-slate-700">{{ auth()->user()->name }}</div>
+                            <div class="text-[10px] text-slate-400 uppercase tracking-wide">{{ auth()->user()->role }}</div>
+                        </div>
+                        <form method="POST" action="{{ route('logout') }}" title="Sign out">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 transition shadow-xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                                Sign out
+                            </button>
+                        </form>
+                    </div>
+
                     <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span> {{ config('database.default') === 'pgsql' ? 'PostgreSQL' : (config('database.default') === 'sqlite' ? 'SQLite' : ucfirst(config('database.default'))) }} Connected
                     </span>
