@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    /*
+     * Public base URL of the ticketing system, used for deep links from
+     * tracker tasks to their source tickets.
+     */
+    'ticketing' => [
+        'url' => rtrim(env('TICKETING_URL', 'http://bitmapvision.theworkpc.com:8630'), '/'),
+    ],
+
 ];

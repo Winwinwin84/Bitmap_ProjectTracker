@@ -153,6 +153,11 @@
                     <textarea name="internal_notes" id="task_internal_notes" rows="2" placeholder="Blocker reasons, vendor parts status..." class="w-full text-xs px-3 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
                 </div>
 
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Source Ticket <span class="text-slate-400 font-normal">(ticketing ticket no, e.g. TKT-2026-0042)</span></label>
+                    <input type="text" name="source_ticket_no" id="task_source_ticket_no" placeholder="Leave empty if not from a ticket" class="w-full text-xs px-3 py-1.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500">
+                </div>
+
                 <!-- Modal Footer -->
                 <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
                     <button type="button" onclick="closeTaskModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold">Cancel</button>
@@ -221,6 +226,7 @@
         document.getElementById('task_is_milestone').checked = false;
         document.getElementById('task_milestone_label').value = '';
         document.getElementById('task_internal_notes').value = '';
+        document.getElementById('task_source_ticket_no').value = '';
         document.getElementById('task_parent_id').value = '';
 
         const today = new Date().toISOString().split('T')[0];
@@ -265,6 +271,7 @@
         document.getElementById('task_is_milestone').checked = Boolean(task.is_milestone);
         document.getElementById('task_milestone_label').value = task.milestone_label || '';
         document.getElementById('task_internal_notes').value = task.internal_notes || '';
+        document.getElementById('task_source_ticket_no').value = task.source_ticket_no || '';
 
         // Checkboxes
         const taskGroups = task.group_ids || [];

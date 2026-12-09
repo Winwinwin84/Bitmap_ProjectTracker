@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SharedTicket;
 use App\Models\Task;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
@@ -35,7 +36,21 @@ class TaskController extends Controller
             'is_milestone' => 'nullable|boolean',
             'milestone_label' => 'nullable|string',
             'internal_notes' => 'nullable|string',
+            'source_ticket_id' => 'nullable|integer',
+            'source_ticket_no' => 'nullable|string|max:64',
         ]);
+
+        // Resolve the ticketing ticket id from its number when only the
+        // number was typed in manually (best-effort; ticketing DB may be down).
+        if (! empty($validated['source_ticket_no']) && empty($validated['source_ticket_id'])) {
+            try {
+                $validated['source_ticket_id'] = SharedTicket::query()
+                    ->where('ticket_no', trim($validated['source_ticket_no']))
+                    ->value('id');
+            } catch (\Throwable $e) {
+                $validated['source_ticket_id'] = null;
+            }
+        }
 
         $id = $validated['id'] ?? ('task-'.Str::uuid());
         $isMilestone = $request->boolean('is_milestone');
@@ -76,6 +91,8 @@ class TaskController extends Controller
                 'is_milestone' => $isMilestone,
                 'milestone_label' => $validated['milestone_label'] ?? null,
                 'internal_notes' => $validated['internal_notes'] ?? null,
+                'source_ticket_id' => $validated['source_ticket_id'] ?? null,
+                'source_ticket_no' => ! empty($validated['source_ticket_no']) ? trim($validated['source_ticket_no']) : null,
             ]
         );
 

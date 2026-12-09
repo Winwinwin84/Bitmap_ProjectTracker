@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\SharedTicket;
 use App\Models\User;
 use App\Services\ProjectImportService;
 use App\Services\ProjectService;
@@ -37,6 +38,25 @@ class ProjectController extends Controller
         $comments = $project->comments;
         $attachments = $project->attachments;
 
+        // Support-side activity from the ticketing system (read-only).
+        // Only available when this plan is linked to a registry project.
+        $supportTickets = null;
+        if ($project->ticketing_project_id) {
+            try {
+                $base = SharedTicket::query()->where('project_id', $project->ticketing_project_id);
+                $supportTickets = [
+                    'open' => (clone $base)->where('status', 'Open')->count(),
+                    'inProgress' => (clone $base)->where('status', 'In Progress')->count(),
+                    'pendingCustomer' => (clone $base)->where('status', 'Pending Customer')->count(),
+                    'resolved' => (clone $base)->whereIn('status', ['Resolved', 'Closed'])->count(),
+                    'total' => (clone $base)->count(),
+                    'recent' => (clone $base)->orderByDesc('issued_at')->limit(5)->get(),
+                ];
+            } catch (\Throwable $e) {
+                $supportTickets = null;
+            }
+        }
+
         return view('tracker', compact(
             'project',
             'allProjects',
@@ -47,7 +67,8 @@ class ProjectController extends Controller
             'groups',
             'users',
             'comments',
-            'attachments'
+            'attachments',
+            'supportTickets'
         ));
     }
 
