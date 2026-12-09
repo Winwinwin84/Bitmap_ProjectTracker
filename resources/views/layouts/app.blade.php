@@ -77,16 +77,6 @@
                     </a>
                 </nav>
             </div>
-
-            <div>
-                <div class="px-5 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Shared</div>
-                <nav class="space-y-0.5 px-3">
-                    <a href="{{ route('registry.customers') }}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] text-slate-400 hover:bg-white/5 hover:text-slate-200 transition" title="Customer & project registry (shared with ticketing)">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        Registry
-                    </a>
-                </nav>
-            </div>
         </div>
 
         <!-- User footer -->
@@ -152,7 +142,6 @@
                     <a href="{{ route('project.index', ['tab' => 'gantt']) }}" class="px-3 py-1 rounded-md {{ $tab === 'gantt' ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Gantt</a>
                     <a href="{{ route('project.index', ['tab' => 'reports']) }}" class="px-3 py-1 rounded-md {{ $tab === 'reports' ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Reports</a>
                     <a href="{{ route('project.index', ['tab' => 'setup']) }}" class="px-3 py-1 rounded-md {{ $tab === 'setup' ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Setup</a>
-                    <a href="{{ route('registry.customers') }}" class="px-3 py-1 rounded-md text-slate-600 shrink-0">Registry</a>
                 </div>
             </div>
         </header>
