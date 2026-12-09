@@ -9,6 +9,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Task extends Model
 {
+    /** The statuses the UI offers; anything else would break the palettes and roll-ups. */
+    public const STATUSES = [
+        'Not Started',
+        'In Progress',
+        'Blocked / On Hold',
+        'Pending Review',
+        'Completed',
+    ];
+
+    public const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];
+
     public $incrementing = false;
 
     protected $keyType = 'string';

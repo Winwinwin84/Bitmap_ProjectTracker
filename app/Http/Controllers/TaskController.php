@@ -8,6 +8,8 @@ use App\Services\ProjectService;
 use App\Services\TicketNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
@@ -19,8 +21,8 @@ class TaskController extends Controller
 
         $validated = $request->validate([
             'id' => 'nullable|string',
-            'phase_id' => 'required|string',
-            'parent_id' => 'nullable|string',
+            'phase_id' => ['required', 'string', Rule::exists('phases', 'id')->where('project_id', $project->id)],
+            'parent_id' => ['nullable', 'string', Rule::exists('tasks', 'id')->where('project_id', $project->id)],
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'assignee_ids' => 'nullable|array',
@@ -30,9 +32,9 @@ class TaskController extends Controller
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
             'duration_days' => 'nullable|integer|min:0',
-            'status' => 'nullable|string',
+            'status' => ['nullable', Rule::in(Task::STATUSES)],
             'progress' => 'nullable|integer|min:0|max:100',
-            'priority' => 'nullable|string',
+            'priority' => ['nullable', Rule::in(Task::PRIORITIES)],
             'dependencies' => 'nullable|array',
             'is_milestone' => 'nullable|boolean',
             'milestone_label' => 'nullable|string',
@@ -54,8 +56,19 @@ class TaskController extends Controller
         }
 
         $id = $validated['id'] ?? ('task-'.Str::uuid());
+
+        // Saving must never pull a task out of the plan it already belongs to.
+        $existing = Task::whereKey($id)->first();
+        if ($existing && $existing->project_id !== $project->id) {
+            throw ValidationException::withMessages(['id' => 'That task belongs to another plan.']);
+        }
+
+        if (! empty($validated['parent_id']) && $validated['parent_id'] === $id) {
+            throw ValidationException::withMessages(['parent_id' => 'A task cannot be its own parent.']);
+        }
+
         $isMilestone = $request->boolean('is_milestone');
-        $previousStatus = ! empty($validated['id']) ? Task::whereKey($id)->value('status') : null;
+        $previousStatus = $existing?->status;
 
         $status = $validated['status'] ?? 'Not Started';
         $progress = (int) ($validated['progress'] ?? 0);
@@ -121,7 +134,10 @@ class TaskController extends Controller
     public function quickStatus(Request $request, string $id)
     {
         $task = Task::findOrFail($id);
-        $status = $request->input('status');
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(Task::STATUSES)],
+        ]);
+        $status = $validated['status'];
         $wasCompleted = $task->status === 'Completed';
 
         $task->status = $status;
