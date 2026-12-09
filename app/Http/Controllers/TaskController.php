@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SharedTicket;
 use App\Models\Task;
 use App\Services\ProjectService;
+use App\Services\TicketNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -54,6 +55,7 @@ class TaskController extends Controller
 
         $id = $validated['id'] ?? ('task-'.Str::uuid());
         $isMilestone = $request->boolean('is_milestone');
+        $previousStatus = ! empty($validated['id']) ? Task::whereKey($id)->value('status') : null;
 
         $status = $validated['status'] ?? 'Not Started';
         $progress = (int) ($validated['progress'] ?? 0);
@@ -105,6 +107,10 @@ class TaskController extends Controller
             ->all();
         $task->dependencies()->sync($dependencies);
 
+        if ($status === 'Completed' && $previousStatus !== 'Completed') {
+            TicketNotifier::taskCompleted($task);
+        }
+
         if ($request->wantsJson()) {
             return response()->json(['success' => true, 'task' => $task->load(['assignees', 'assignedGroups', 'dependencies'])]);
         }
@@ -116,6 +122,7 @@ class TaskController extends Controller
     {
         $task = Task::findOrFail($id);
         $status = $request->input('status');
+        $wasCompleted = $task->status === 'Completed';
 
         $task->status = $status;
         if ($status === 'Completed') {
@@ -126,6 +133,10 @@ class TaskController extends Controller
             $task->progress = 10;
         }
         $task->save();
+
+        if ($status === 'Completed' && ! $wasCompleted) {
+            TicketNotifier::taskCompleted($task);
+        }
 
         if ($request->wantsJson()) {
             return response()->json(['success' => true, 'task' => $task]);

@@ -57,6 +57,18 @@ class ProjectController extends Controller
             }
         }
 
+        // Live status of tickets referenced by linked tasks (for the
+        // "ticket open" badge). Best-effort: empty map if ticketing is down.
+        $ticketStatuses = [];
+        try {
+            $ticketIds = $tasks->pluck('source_ticket_id')->filter()->unique()->all();
+            if (! empty($ticketIds)) {
+                $ticketStatuses = SharedTicket::query()->whereIn('id', $ticketIds)->pluck('status', 'id')->all();
+            }
+        } catch (\Throwable $e) {
+            $ticketStatuses = [];
+        }
+
         return view('tracker', compact(
             'project',
             'allProjects',
@@ -68,7 +80,8 @@ class ProjectController extends Controller
             'users',
             'comments',
             'attachments',
-            'supportTickets'
+            'supportTickets',
+            'ticketStatuses'
         ));
     }
 

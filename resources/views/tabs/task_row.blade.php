@@ -55,6 +55,11 @@
                 <a href="{{ config('services.ticketing.url') }}/tickets/{{ $task->source_ticket_id }}" target="_blank"
                    class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition shrink-0"
                    title="Open {{ $task->source_ticket_no }} in the ticketing system">🎫 {{ $task->source_ticket_no }}</a>
+                @php $ts = $ticketStatuses[$task->source_ticket_id] ?? null; @endphp
+                @if($ts && ! in_array($ts, ['Resolved', 'Closed']))
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 shrink-0"
+                          title="The source ticket is still {{ $ts }}">ticket {{ $ts }}</span>
+                @endif
             @else
                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 shrink-0"
                       title="Source ticket (not linked)">{{ $task->source_ticket_no }}</span>
