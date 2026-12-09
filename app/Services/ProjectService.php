@@ -2,14 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Attachment;
-use App\Models\Comment;
-use App\Models\Group;
 use App\Models\Phase;
 use App\Models\Project;
-use App\Models\Task;
-use App\Models\TeamUser;
+use App\Models\SharedProject;
 use Carbon\Carbon;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Str;
 
 class ProjectService
@@ -17,10 +14,60 @@ class ProjectService
     public function getActiveProject(): Project
     {
         $project = Project::first();
-        if (!$project) {
-            $seeder = new \Database\Seeders\DatabaseSeeder();
+        if (! $project) {
+            $seeder = new DatabaseSeeder;
             $seeder->run();
             $project = Project::first();
+        }
+
+        // Multi-project: honour the session-selected plan when available.
+        $activeId = app()->bound('session') ? request()->session()?->get('active_project_id') : null;
+        if ($activeId) {
+            $selected = Project::find($activeId);
+            if ($selected) {
+                return $selected;
+            }
+        }
+
+        return $project;
+    }
+
+    /**
+     * Create a tracked plan for a shared-registry project, pre-filled with
+     * the standard automation delivery phases.
+     */
+    public function createPlanFor(SharedProject $shared): Project
+    {
+        $projectId = 'project-'.Str::uuid();
+
+        $project = Project::create([
+            'id' => $projectId,
+            'name' => $shared->name,
+            'customer' => $shared->company?->name ?? '',
+            'ticketing_project_id' => $shared->id,
+            'project_manager' => '',
+            'start_date' => date('Y-m-d'),
+            'end_date' => date('Y-m-d', strtotime('+4 months')),
+            'settings' => ['autoSave' => true],
+        ]);
+
+        $phases = [
+            ['name' => 'System Design & Procurement', 'description' => 'Electrical schematics, mechanical BOM, long-lead hardware.'],
+            ['name' => 'Panel Wiring & Mechanical Assembly', 'description' => 'Control panel build, vision rig assembly, sensor mounting.'],
+            ['name' => 'Software & PLC Development', 'description' => 'PLC ladder / structured text, HMI screens, PC vision software.'],
+            ['name' => 'Internal Integration & FAT', 'description' => 'Dry run, cycle time verification, debugging, FAT.'],
+            ['name' => 'Onsite Installation & Commissioning', 'description' => 'Delivery, mechanical/electrical hookup at client site.'],
+            ['name' => 'SAT & Final Buyoff', 'description' => 'Production run validation, operator training, handover sign-off.'],
+        ];
+
+        foreach ($phases as $i => $p) {
+            Phase::create([
+                'id' => 'phase-'.Str::uuid(),
+                'project_id' => $projectId,
+                'name' => $p['name'],
+                'description' => $p['description'],
+                'order' => $i + 1,
+            ]);
         }
 
         return $project;
@@ -35,36 +82,36 @@ class ProjectService
 
         $progressMap = $this->buildProgressMap($tasks);
 
-        $rootTasks = $tasks->filter(fn($t) => empty($t->parent_id));
+        $rootTasks = $tasks->filter(fn ($t) => empty($t->parent_id));
         $overallWeight = 0;
         $overallSum = 0;
 
         foreach ($rootTasks as $t) {
-            $w = max(1, (int)$t->duration_days);
+            $w = max(1, (int) $t->duration_days);
             $overallSum += ($progressMap[$t->id] ?? 0) * $w;
             $overallWeight += $w;
         }
 
         $overall = $overallWeight > 0
             ? $overallSum / $overallWeight
-            : ($tasks->count() > 0 ? $tasks->sum(fn($t) => $progressMap[$t->id] ?? 0) / $tasks->count() : 0);
+            : ($tasks->count() > 0 ? $tasks->sum(fn ($t) => $progressMap[$t->id] ?? 0) / $tasks->count() : 0);
 
         $phaseProgress = [];
         foreach ($phases as $phase) {
-            $phaseRoots = $rootTasks->filter(fn($t) => $t->phase_id === $phase->id);
+            $phaseRoots = $rootTasks->filter(fn ($t) => $t->phase_id === $phase->id);
             if ($phaseRoots->isNotEmpty()) {
                 $pw = 0;
                 $psum = 0;
                 foreach ($phaseRoots as $pr) {
-                    $w = max(1, (int)$pr->duration_days);
+                    $w = max(1, (int) $pr->duration_days);
                     $psum += ($progressMap[$pr->id] ?? 0) * $w;
                     $pw += $w;
                 }
                 $phaseProgress[$phase->id] = $pw > 0 ? round($psum / $pw) : 0;
             } else {
-                $phaseTasks = $tasks->filter(fn($t) => $t->phase_id === $phase->id);
+                $phaseTasks = $tasks->filter(fn ($t) => $t->phase_id === $phase->id);
                 $phaseProgress[$phase->id] = $phaseTasks->isNotEmpty()
-                    ? round($phaseTasks->avg(fn($t) => $progressMap[$t->id] ?? 0))
+                    ? round($phaseTasks->avg(fn ($t) => $progressMap[$t->id] ?? 0))
                     : 0;
             }
         }
@@ -78,9 +125,9 @@ class ProjectService
             return $t->due_date && $t->due_date >= $today && $t->due_date <= $weekEnd && $t->status !== 'Completed';
         })->sortBy('due_date')->values();
 
-        $blocked = $tasks->filter(fn($t) => $t->status === 'Blocked / On Hold')->values();
+        $blocked = $tasks->filter(fn ($t) => $t->status === 'Blocked / On Hold')->values();
 
-        $milestones = $tasks->filter(fn($t) => $t->is_milestone)->sortBy('due_date')->values();
+        $milestones = $tasks->filter(fn ($t) => $t->is_milestone)->sortBy('due_date')->values();
 
         $countsByStatus = [
             'Not Started' => $tasks->where('status', 'Not Started')->count(),
@@ -121,25 +168,30 @@ class ProjectService
         $visiting = [];
 
         $calc = function ($id) use (&$calc, &$cache, &$visiting, $byId, $childrenMap) {
-            if (isset($cache[$id])) return $cache[$id];
-            if (isset($visiting[$id])) return 0;
+            if (isset($cache[$id])) {
+                return $cache[$id];
+            }
+            if (isset($visiting[$id])) {
+                return 0;
+            }
 
             $visiting[$id] = true;
             $task = $byId->get($id);
-            if (!$task) {
+            if (! $task) {
                 unset($visiting[$id]);
+
                 return 0;
             }
 
             $children = $childrenMap[$id] ?? [];
             if (empty($children)) {
-                $res = max(0, min(100, (int)$task->progress));
+                $res = max(0, min(100, (int) $task->progress));
             } else {
                 $totalW = 0;
                 $sumW = 0;
                 foreach ($children as $c) {
                     $cp = $calc($c->id);
-                    $w = max(1, (int)$c->duration_days);
+                    $w = max(1, (int) $c->duration_days);
                     $sumW += $cp * $w;
                     $totalW += $w;
                 }
@@ -148,6 +200,7 @@ class ProjectService
 
             $cache[$id] = $res;
             unset($visiting[$id]);
+
             return $res;
         };
 
@@ -169,7 +222,7 @@ class ProjectService
             'projectManager' => $project->project_manager ?? '',
             'startDate' => $project->start_date ?? date('Y-m-d'),
             'endDate' => $project->end_date ?? date('Y-m-d', strtotime('+3 months')),
-            'phases' => $project->phases->map(fn($p) => [
+            'phases' => $project->phases->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
                 'description' => $p->description ?? '',
@@ -177,7 +230,7 @@ class ProjectService
                 'startDate' => $p->start_date,
                 'dueDate' => $p->due_date,
             ])->values()->all(),
-            'tasks' => $project->tasks->map(fn($t) => [
+            'tasks' => $project->tasks->map(fn ($t) => [
                 'id' => $t->id,
                 'phaseId' => $t->phase_id,
                 'parentId' => $t->parent_id,
@@ -195,25 +248,25 @@ class ProjectService
                 'comments' => [],
                 'attachments' => [],
                 'attachmentIds' => $t->attachment_ids ?? [],
-                'isMilestone' => (bool)$t->is_milestone,
+                'isMilestone' => (bool) $t->is_milestone,
                 'milestoneLabel' => $t->milestone_label ?? '',
                 'internalNotes' => $t->internal_notes ?? '',
                 'createdAt' => $t->created_at?->toIso8601String() ?? now()->toIso8601String(),
                 'updatedAt' => $t->updated_at?->toIso8601String() ?? now()->toIso8601String(),
             ])->values()->all(),
-            'users' => $project->teamUsers->map(fn($u) => [
+            'users' => $project->teamUsers->map(fn ($u) => [
                 'id' => $u->id,
                 'name' => $u->name,
                 'role' => $u->role ?? '',
                 'groupId' => $u->group_id ?? '',
                 'email' => $u->email ?? '',
-                'active' => (bool)$u->active,
+                'active' => (bool) $u->active,
             ])->values()->all(),
-            'groups' => $project->groups->map(fn($g) => [
+            'groups' => $project->groups->map(fn ($g) => [
                 'id' => $g->id,
                 'name' => $g->name,
             ])->values()->all(),
-            'comments' => $project->comments->map(fn($c) => [
+            'comments' => $project->comments->map(fn ($c) => [
                 'id' => $c->id,
                 'taskId' => $c->task_id,
                 'author' => $c->author,
@@ -221,7 +274,7 @@ class ProjectService
                 'type' => $c->type,
                 'createdAt' => $c->created_at?->toIso8601String() ?? now()->toIso8601String(),
             ])->values()->all(),
-            'attachmentRegistry' => $project->attachments->map(fn($a) => [
+            'attachmentRegistry' => $project->attachments->map(fn ($a) => [
                 'id' => $a->id,
                 'fileName' => $a->file_name,
                 'storedPath' => $a->stored_path,

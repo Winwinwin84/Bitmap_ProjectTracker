@@ -99,6 +99,25 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        /*
+         * Read/write connection to the ticketing system's database. Its
+         * `companies` and `projects` tables are the shared customer/project
+         * registry for both apps (single source of truth).
+         */
+        'ticketing' => [
+            'driver' => env('TICKETING_DB_DRIVER', 'pgsql'),
+            'host' => env('TICKETING_DB_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('TICKETING_DB_PORT', env('DB_PORT', '5432')),
+            'database' => env('TICKETING_DB_DATABASE', 'support_portal'),
+            'username' => env('TICKETING_DB_USERNAME', env('DB_USERNAME', 'postgres')),
+            'password' => env('TICKETING_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

@@ -30,6 +30,12 @@ services:
       SEED_DATABASE: "${SEED_DATABASE:-false}"
       SSO_SHARED_SECRET: "${SSO_SHARED_SECRET:-}"
       SSO_HUB_URL: "${SSO_HUB_URL:-}"
+      # Shared customer/project registry (ticketing database)
+      TICKETING_DB_HOST: "${TICKETING_DB_HOST:-192.168.100.4}"
+      TICKETING_DB_PORT: "${TICKETING_DB_PORT:-5432}"
+      TICKETING_DB_DATABASE: "${TICKETING_DB_DATABASE:-support_portal}"
+      TICKETING_DB_USERNAME: "${TICKETING_DB_USERNAME:-postgres}"
+      TICKETING_DB_PASSWORD: "${TICKETING_DB_PASSWORD:-}"
     volumes:
       - app_storage:/var/www/html/storage
     depends_on:
