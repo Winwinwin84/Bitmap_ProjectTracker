@@ -173,6 +173,48 @@ class TicketLinkTest extends TestCase
             ->assertSee('ticket In Progress');
     }
 
+    public function test_task_status_endpoint_reports_existing_task(): void
+    {
+        $project = $this->makeLinkedProject();
+        Task::create([
+            'id' => 'task-status-1',
+            'project_id' => $project->id,
+            'phase_id' => 'phase-1',
+            'title' => '[TKT-2026-0070] Fix camera focus',
+            'status' => 'In Progress',
+            'progress' => 40,
+            'source_ticket_id' => 70,
+            'source_ticket_no' => 'TKT-2026-0070',
+        ]);
+
+        $this->getJson('/api/tickets/task-status?ticketing_project_id='.$project->ticketing_project_id.'&ticket_id=70',
+            ['X-Internal-Token' => 'test-internal-secret'])
+            ->assertOk()
+            ->assertJson(['exists' => true, 'task_id' => 'task-status-1', 'status' => 'In Progress', 'progress' => 40]);
+    }
+
+    public function test_task_status_endpoint_reports_no_task_or_unlinked_project(): void
+    {
+        $project = $this->makeLinkedProject();
+        $headers = ['X-Internal-Token' => 'test-internal-secret'];
+
+        // Linked project, but no task raised from this ticket yet.
+        $this->getJson('/api/tickets/task-status?ticketing_project_id='.$project->ticketing_project_id.'&ticket_id=71', $headers)
+            ->assertOk()->assertJson(['exists' => false]);
+
+        // Project with no tracker plan at all.
+        $this->getJson('/api/tickets/task-status?ticketing_project_id=999&ticket_id=71', $headers)
+            ->assertOk()->assertJson(['exists' => false]);
+    }
+
+    public function test_task_status_endpoint_requires_internal_token(): void
+    {
+        $this->getJson('/api/tickets/task-status?ticketing_project_id=1&ticket_id=1')
+            ->assertStatus(401);
+        $this->getJson('/api/tickets/task-status?ticketing_project_id=1&ticket_id=1',
+            ['X-Internal-Token' => 'wrong-secret'])->assertStatus(401);
+    }
+
     private function makeLinkedProject(bool $linked = true): Project
     {
         $ticketingProjectId = null;

@@ -64,15 +64,15 @@
     let currentZoom = 'week';
 
     const statusPalette = {
-        'Not Started': '#94a3b8',
-        'In Progress': '#3b82f6',
-        'Blocked / On Hold': '#ef4444',
+        'Not Started': '#b8b1a4',
+        'In Progress': '#c86d51',
+        'Blocked / On Hold': '#f43f5e',
         'Pending Review': '#f59e0b',
         'Completed': '#10b981'
     };
 
     const phasePalette = [
-        '#2563eb', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#dc2626', '#65a30d', '#db2777'
+        '#b85c40', '#4c634e', '#d9a05b', '#8c4632', '#7f9a81', '#b07d3a', '#6e6960', '#a9563d'
     ];
 
     // Safe calendar date helpers
@@ -383,8 +383,8 @@
             const barWidth = Math.max(12, calendarDays * colWidth);
 
             const color = colorMode === 'phase'
-                ? (phaseColors[task.phase_id] || '#3b82f6')
-                : (statusPalette[task.status] || '#94a3b8');
+                ? (phaseColors[task.phase_id] || '#c86d51')
+                : (statusPalette[task.status] || '#b8b1a4');
 
             const prog = Math.min(100, Math.max(0, parseInt(task.progress, 10) || 0));
 
