@@ -12,22 +12,22 @@
     <!-- Vite compiled styles and scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex items-center justify-center px-4">
+<body class="bg-slate-900 text-slate-800 font-sans antialiased min-h-screen flex items-center justify-center px-4">
 
     <div class="w-full max-w-md">
         <!-- Brand -->
         <div class="flex flex-col items-center gap-3 mb-8">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-sm font-bold text-lg">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-400 flex items-center justify-center text-white shadow-lg font-bold text-lg">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
             </div>
             <div class="text-center">
-                <h1 class="font-bold text-slate-900 text-xl leading-tight">{{ config('app.name', 'Bitmap Project Tracker') }}</h1>
-                <p class="text-sm text-slate-400 mt-1">Sign in with your staff account</p>
+                <h1 class="font-bold text-white text-xl leading-tight tracking-tight">{{ config('app.name', 'Bitmap Project Tracker') }}</h1>
+                <p class="text-sm text-slate-400 mt-1">Sign in with your Staff Hub account</p>
             </div>
         </div>
 
         <!-- Login Card -->
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-soft p-6 sm:p-8">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl p-6 sm:p-8">
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-2.5 rounded-xl mb-4">
                     {{ session('success') }}
@@ -68,7 +68,7 @@
             </form>
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6">Internal use only. Access is restricted to Bitmap staff.</p>
+        <p class="text-center text-xs text-slate-500 mt-6">Internal use only. Access is restricted to Bitmap staff.</p>
     </div>
 
 </body>
