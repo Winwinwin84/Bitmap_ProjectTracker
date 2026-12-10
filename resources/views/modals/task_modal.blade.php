@@ -144,7 +144,7 @@
                         <input type="checkbox" name="is_milestone" id="task_is_milestone" value="1" class="rounded border-amber-300 text-amber-600">
                         <span>Mark as Key Milestone Checkpoint</span>
                     </label>
-                    <input type="text" name="milestone_label" id="task_milestone_label" placeholder="e.g. M1: Drawing Sign-Off" class="w-64 text-xs px-2.5 py-1 border border-amber-200 rounded-lg bg-white">
+                    <input type="text" name="milestone_label" id="task_milestone_label" placeholder="e.g. M1: Drawing Sign-Off" class="w-full sm:w-64 text-xs px-2.5 py-1 border border-amber-200 rounded-lg bg-white">
                 </div>
 
                 <!-- Internal Notes -->

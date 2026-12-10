@@ -73,12 +73,20 @@
 
     <!-- ============ Main column ============ -->
     <div class="flex-1 min-w-0 flex flex-col">
-        <header class="md:hidden bg-white border-b border-slate-200 text-slate-900 px-4 h-14 flex items-center justify-between">
-            <a href="{{ route('plans.index') }}" class="font-bold text-sm">Bitmap Tracker</a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="text-xs text-slate-500">Sign out</button>
-            </form>
+        <header class="md:hidden bg-white border-b border-slate-200 text-slate-900">
+            <div class="px-4 h-14 flex items-center justify-between">
+                <a href="{{ route('plans.index') }}" class="font-bold text-sm">Bitmap Tracker</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="text-xs text-slate-500">Sign out</button>
+                </form>
+            </div>
+            <nav class="flex border-t border-slate-100 bg-slate-50 overflow-x-auto px-4 py-2 gap-2 text-xs font-medium no-scrollbar">
+                <a href="{{ route('plans.index') }}" class="px-3 py-1 rounded-md shrink-0 {{ request()->routeIs('plans.index') ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Your Projects</a>
+                <a href="{{ route('plans.create') }}" class="px-3 py-1 rounded-md shrink-0 {{ request()->routeIs('plans.create') ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">New Plan</a>
+                <a href="{{ route('registry.customers') }}" class="px-3 py-1 rounded-md shrink-0 {{ request()->routeIs('registry.customers*') ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Customers</a>
+                <a href="{{ route('registry.projects') }}" class="px-3 py-1 rounded-md shrink-0 {{ request()->routeIs('registry.projects*') ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Projects</a>
+            </nav>
         </header>
 
         <main class="max-w-[1100px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
