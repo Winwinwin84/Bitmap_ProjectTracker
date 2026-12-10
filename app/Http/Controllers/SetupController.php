@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Group;
 use App\Models\Phase;
+use App\Models\Task;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class SetupController extends Controller
@@ -36,7 +38,18 @@ class SetupController extends Controller
 
     public function deletePhase(string $id)
     {
-        Phase::findOrFail($id)->delete();
+        $phase = Phase::findOrFail($id);
+
+        // Deleting a phase that still has tasks would strand them: the WBS view
+        // groups by phase, so they would silently disappear from the plan.
+        $taskCount = Task::where('phase_id', $id)->count();
+        if ($taskCount > 0) {
+            return redirect()
+                ->route('project.index', ['tab' => 'setup'])
+                ->with('error', "Cannot delete \"{$phase->name}\": {$taskCount} task(s) are still in this phase. Move or delete them first.");
+        }
+
+        $phase->delete();
 
         return redirect()->route('project.index', ['tab' => 'setup'])->with('success', 'Phase deleted.');
     }
@@ -59,7 +72,11 @@ class SetupController extends Controller
 
     public function deleteGroup(string $id)
     {
-        Group::findOrFail($id)->delete();
+        $group = Group::findOrFail($id);
+
+        // Clear the task links first so no dangling pivot rows are left behind.
+        DB::table('task_groups')->where('group_id', $id)->delete();
+        $group->delete();
 
         return redirect()->route('project.index', ['tab' => 'setup'])->with('success', 'Group deleted.');
     }
