@@ -135,7 +135,7 @@
                 </div>
 
                 <!-- Mobile sub-navigation bar -->
-                <div class="md:hidden flex border-t border-slate-200 bg-slate-50 overflow-x-auto px-4 py-2 gap-2 text-xs font-medium">
+                <div class="md:hidden flex border-t border-slate-200 bg-slate-50 overflow-x-auto px-4 py-2 gap-2 text-xs font-medium no-scrollbar">
                     <a href="{{ route('plans.index') }}" class="px-3 py-1 rounded-md text-slate-600 shrink-0">Plans</a>
                     <a href="{{ route('project.index', ['tab' => 'dashboard']) }}" class="px-3 py-1 rounded-md {{ $tab === 'dashboard' ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Dashboard</a>
                     <a href="{{ route('project.index', ['tab' => 'tasks']) }}" class="px-3 py-1 rounded-md {{ $tab === 'tasks' ? 'bg-white text-blue-600 shadow-xs font-bold' : 'text-slate-600' }}">Tasks</a>

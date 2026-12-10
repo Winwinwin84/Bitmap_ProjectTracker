@@ -6,8 +6,8 @@
     <p class="text-sm text-slate-500 mt-1">Pick a customer project from the shared registry to start a task plan (phases pre-filled, editable later in Setup).</p>
 </div>
 
-<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-    <table class="w-full text-sm">
+<div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+    <table class="w-full min-w-[520px] text-sm">
         <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
             <tr>
                 <th class="text-left px-5 py-3 font-semibold">Project</th>

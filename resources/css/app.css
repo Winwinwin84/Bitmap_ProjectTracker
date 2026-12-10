@@ -57,6 +57,26 @@ select {
     appearance: menulist;
 }
 
+/* Phones: shrink the root font so every rem-based utility (text, padding,
+ * gaps, widths) scales down proportionally and content fits on small screens. */
+@media (max-width: 640px) {
+    html {
+        font-size: 13.5px;
+        scrollbar-width: none;
+    }
+    html::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Invisible scrollbars — scrolling still works, just no visible track/thumb. */
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
 @media print {
     @page {
         size: A4;

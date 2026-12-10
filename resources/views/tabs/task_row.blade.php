@@ -25,7 +25,7 @@
     <!-- Left: Hierarchy, Title, Priority, Milestone, Groups -->
     <div class="flex items-center gap-2.5 min-w-0 flex-1">
         @if($hasChildren)
-            <button onclick="toggleSubtasks('{{ $task->id }}')" class="p-0.5 rounded hover:bg-slate-200 text-slate-500">
+            <button onclick="toggleSubtasks('{{ $task->id }}')" class="p-1 rounded hover:bg-slate-200 text-slate-500 min-w-[36px] min-h-[36px] flex items-center justify-center">
                 <svg id="chevron-{{ $task->id }}" class="w-3.5 h-3.5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
         @else
@@ -102,12 +102,12 @@
     <!-- Right: Actions -->
     <div class="flex items-center gap-1 shrink-0">
         <!-- Add Subtask -->
-        <button onclick="openCreateSubtaskModal('{{ $task->phase_id }}', '{{ $task->id }}')" class="p-1 rounded hover:bg-slate-200 text-slate-500" title="Add Subtask">
+        <button onclick="openCreateSubtaskModal('{{ $task->phase_id }}', '{{ $task->id }}')" class="p-1 rounded hover:bg-slate-200 text-slate-500 min-w-[36px] min-h-[36px] flex items-center justify-center" title="Add Subtask">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
         </button>
 
         <!-- Edit -->
-        <button onclick="editTask('{{ $task->id }}')" class="p-1 rounded hover:bg-slate-200 text-blue-600" title="Edit Task">
+        <button onclick="editTask('{{ $task->id }}')" class="p-1 rounded hover:bg-slate-200 text-blue-600 min-w-[36px] min-h-[36px] flex items-center justify-center" title="Edit Task">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
         </button>
 
@@ -115,7 +115,7 @@
         <form action="{{ route('tasks.destroy', $task->id) }}" method="POST" onsubmit="return confirm('Delete task {{ addslashes($task->title) }}?')" class="inline">
             @csrf
             @method('DELETE')
-            <button type="submit" class="p-1 rounded hover:bg-slate-200 text-rose-500" title="Delete Task">
+            <button type="submit" class="p-1 rounded hover:bg-slate-200 text-rose-500 min-w-[36px] min-h-[36px] flex items-center justify-center" title="Delete Task">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </button>
         </form>

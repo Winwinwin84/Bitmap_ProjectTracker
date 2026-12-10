@@ -32,8 +32,8 @@
     @endif
 </div>
 
-<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-    <table class="w-full text-sm">
+<div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+    <table class="w-full min-w-[640px] text-sm">
         <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
             <tr>
                 <th class="text-left px-5 py-3 font-semibold">Project</th>
@@ -47,7 +47,7 @@
             <tr>
                 <form method="POST" action="{{ route('registry.projects.update', $project->id) }}">
                 @csrf @method('PATCH')
-                <td class="px-5 py-3"><input name="name" type="text" required maxlength="255" value="{{ $project->name }}" class="rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 px-2 py-1 text-sm font-medium w-48"></td>
+                <td class="px-5 py-3"><input name="name" type="text" required maxlength="255" value="{{ $project->name }}" class="rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 px-2 py-1 text-sm font-medium w-36 sm:w-48"></td>
                 <td class="px-5 py-3 text-slate-600">{{ $project->company?->name ?? '—' }}</td>
                 <td class="px-5 py-3"><input name="description" type="text" maxlength="2000" value="{{ $project->description }}" class="rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 px-2 py-1 text-sm w-full max-w-xs"></td>
                 <td class="px-5 py-3 text-right whitespace-nowrap">

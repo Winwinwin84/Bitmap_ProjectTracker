@@ -53,7 +53,7 @@
 
     <!-- Gantt Chart Split-Pane Container -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-        <div id="ganttContainer" class="flex overflow-y-auto" style="max-height: 720px;">
+        <div id="ganttContainer" class="flex overflow-y-auto max-h-[62vh] md:max-h-[720px] no-scrollbar">
             <!-- Dynamically populated by renderGantt(): Left Task Pane + Right Timeline Pane -->
         </div>
     </div>
@@ -205,10 +205,11 @@
 
         const totalDays = Math.max(14, calcDayDiff(maxDate, minDate) + 1);
 
-        // Column widths
-        let colWidth = 36; // day
-        if (currentZoom === 'week') colWidth = 20;
-        if (currentZoom === 'month') colWidth = 6;
+        // Column widths (narrower on phones so more of the timeline fits)
+        const isNarrow = window.innerWidth < 640;
+        let colWidth = isNarrow ? 18 : 36; // day
+        if (currentZoom === 'week') colWidth = isNarrow ? 11 : 20;
+        if (currentZoom === 'month') colWidth = isNarrow ? 4 : 6;
 
         window.ganttMinDate = minDate;
         window.ganttColWidth = colWidth;
@@ -404,15 +405,15 @@
 
             // Left Task Row (Completely separated - cannot be overlapped)
             leftRowsHtml += `
-            <div class="flex items-center justify-between px-3 border-b border-slate-100 hover:bg-slate-50/70 transition text-xs select-none bg-white" style="height: ${rowHeight}px;">
-                <div class="flex items-center gap-1.5 min-w-0 pr-2" style="padding-left: ${isSub ? 20 : 0}px;">
+            <div class="flex items-center justify-between px-2 sm:px-3 border-b border-slate-100 hover:bg-slate-50/70 transition text-xs select-none bg-white" style="height: ${rowHeight}px;">
+                <div class="flex items-center gap-1.5 min-w-0 pr-1 sm:pr-2" style="padding-left: ${isSub ? (isNarrow ? 10 : 20) : 0}px;">
                     ${task.is_milestone ? '<span class="text-amber-500 font-bold text-xs" title="Milestone">◆</span>' : priorityBadge}
                     <span class="truncate font-semibold text-slate-800 cursor-pointer hover:text-blue-600" onclick="editTask('${task.id}')" title="${escAttr(task.title)}">
                         ${escHtml(task.title)}
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 text-slate-400">
-                    <span class="text-[10px] font-medium">${task.duration_days || calendarDays}d</span>
+                    <span class="text-[10px] font-medium hidden sm:inline">${task.duration_days || calendarDays}d</span>
                     <span class="text-[10px] font-bold ${prog === 100 ? 'text-emerald-600' : 'text-slate-600'}">${prog}%</span>
                 </div>
             </div>`;
@@ -453,10 +454,10 @@
 
         // 6. Assemble Split-Pane Structure
         const leftPaneHtml = `
-        <div class="w-80 shrink-0 bg-white border-r border-slate-200 flex flex-col z-20 shadow-xs">
-            <div class="sticky top-0 z-30 bg-slate-100 border-b border-slate-200 px-4 flex items-center justify-between font-bold text-xs text-slate-700 select-none shadow-xs" style="height: ${headerHeight}px;">
-                <span>Task / WBS Hierarchy</span>
-                <span class="text-[10px] text-slate-400 font-semibold">${tasksToRender.length} items</span>
+        <div class="w-36 sm:w-80 shrink-0 bg-white border-r border-slate-200 flex flex-col z-20 shadow-xs">
+            <div class="sticky top-0 z-30 bg-slate-100 border-b border-slate-200 px-2 sm:px-4 flex items-center justify-between gap-1 font-bold text-xs text-slate-700 select-none shadow-xs" style="height: ${headerHeight}px;">
+                <span class="truncate">Task / WBS Hierarchy</span>
+                <span class="text-[10px] text-slate-400 font-semibold shrink-0">${tasksToRender.length} items</span>
             </div>
             <div class="flex flex-col">
                 ${leftRowsHtml}
@@ -489,5 +490,18 @@
     document.addEventListener('DOMContentLoaded', () => {
         renderGantt();
         setTimeout(scrollToToday, 100);
+    });
+
+    // Re-render when crossing the phone/desktop breakpoint (rotation, resize).
+    let ganttResizeTimer = null;
+    let ganttWasNarrow = window.innerWidth < 640;
+    window.addEventListener('resize', () => {
+        clearTimeout(ganttResizeTimer);
+        ganttResizeTimer = setTimeout(() => {
+            if ((window.innerWidth < 640) !== ganttWasNarrow) {
+                ganttWasNarrow = window.innerWidth < 640;
+                renderGantt();
+            }
+        }, 250);
     });
 </script>

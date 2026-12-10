@@ -19,7 +19,7 @@
     </div>
 
     <!-- Printable Report Document Container -->
-    <div class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm print:p-0 print:border-0 print:shadow-none" id="reportPrintArea">
+    <div class="bg-white rounded-2xl p-4 sm:p-8 border border-slate-200 shadow-sm print:p-0 print:border-0 print:shadow-none" id="reportPrintArea">
         
         <!-- Document Print Header -->
         <div class="border-b-2 border-slate-800 pb-5 mb-6 flex items-start justify-between">
@@ -42,7 +42,7 @@
         <!-- 1. Executive Summary Report -->
         <div id="report-exec" class="report-section space-y-6">
             <!-- Overall Status Banner -->
-            <div class="grid grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
                 <div>
                     <span class="text-[11px] font-bold text-slate-500 uppercase">Overall Completion</span>
                     <div class="text-3xl font-extrabold text-blue-600 mt-1">{{ $stats['overallProgress'] }}%</div>
@@ -64,8 +64,8 @@
             <!-- Phase Completion Matrix -->
             <div>
                 <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Automation Delivery Phases</h3>
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-xs text-left">
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 uppercase font-bold">
                             <tr>
                                 <th class="p-3 w-16">Phase</th>
@@ -109,12 +109,12 @@
         <div id="report-phase" class="report-section space-y-6 hidden">
             @foreach($phases as $phase)
                 @php $pTasks = $tasks->where('phase_id', $phase->id)->sortBy('start_date'); @endphp
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
                     <div class="bg-slate-100 px-4 py-2.5 font-bold text-xs flex justify-between items-center">
                         <span>Phase {{ $phase->order }}: {{ $phase->name }}</span>
                         <span class="text-blue-600">{{ $stats['phaseProgress'][$phase->id] ?? 0 }}% Complete</span>
                     </div>
-                    <table class="w-full text-xs text-left">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="border-b border-slate-200 text-slate-500 font-semibold bg-slate-50/50">
                             <tr>
                                 <th class="p-2.5">Task Title</th>
@@ -152,8 +152,8 @@
             <!-- Overdue -->
             <div>
                 <h3 class="text-sm font-bold text-rose-700 uppercase tracking-wider mb-2">Overdue Tasks</h3>
-                <div class="border border-rose-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-xs text-left">
+                <div class="border border-rose-200 rounded-xl overflow-x-auto">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="bg-rose-50 text-rose-800 font-bold border-b border-rose-200">
                             <tr>
                                 <th class="p-2.5">Task</th>
@@ -181,8 +181,8 @@
             <!-- Blocked -->
             <div>
                 <h3 class="text-sm font-bold text-amber-700 uppercase tracking-wider mb-2">Blocked / On Hold Tasks</h3>
-                <div class="border border-amber-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-xs text-left">
+                <div class="border border-amber-200 rounded-xl overflow-x-auto">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="bg-amber-50 text-amber-800 font-bold border-b border-amber-200">
                             <tr>
                                 <th class="p-2.5">Task</th>
@@ -212,8 +212,8 @@
         <div id="report-milestones" class="report-section space-y-6 hidden">
             <div>
                 <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">Project Delivery Checkpoints</h3>
-                <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <table class="w-full text-xs text-left">
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full min-w-[560px] text-xs text-left">
                         <thead class="bg-slate-100 font-bold border-b border-slate-200 text-slate-700">
                             <tr>
                                 <th class="p-2.5">Checkpoint / Milestone</th>

@@ -21,8 +21,8 @@
     </form>
 </div>
 
-<div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-    <table class="w-full text-sm">
+<div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+    <table class="w-full min-w-[480px] text-sm">
         <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
             <tr>
                 <th class="text-left px-5 py-3 font-semibold">Customer</th>
@@ -37,7 +37,7 @@
                     <form method="POST" action="{{ route('registry.customers.update', $company->id) }}" class="flex items-center gap-2">
                         @csrf @method('PATCH')
                         <input name="name" type="text" maxlength="255" required value="{{ $company->name }}"
-                               class="rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 px-2 py-1 text-sm font-medium w-64">
+                               class="rounded-lg border border-transparent hover:border-slate-300 focus:border-blue-500 px-2 py-1 text-sm font-medium w-40 sm:w-64">
                         <button type="submit" class="text-xs text-blue-600 hover:underline">Rename</button>
                     </form>
                 </td>
