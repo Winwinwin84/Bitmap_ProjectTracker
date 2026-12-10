@@ -2,8 +2,8 @@
 
     <!-- Gantt Controls Toolbar -->
     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Timeline Controls</span>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span class="hidden sm:inline text-xs font-bold text-slate-500 uppercase tracking-wider">Timeline Controls</span>
             
             <!-- Zoom Switch -->
             <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-semibold">
@@ -41,7 +41,7 @@
         </div>
 
         <!-- Legend -->
-        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-3 text-[10px] sm:text-[11px] font-semibold text-slate-500">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-400"></span> Not Started</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-500"></span> In Progress</span>
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span> Blocked</span>
@@ -488,8 +488,14 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        renderGantt();
-        setTimeout(scrollToToday, 100);
+        // Phones get the month zoom by default: far more of the timeline fits.
+        if (window.innerWidth < 640) {
+            setGanttZoom('month');
+            setTimeout(scrollToToday, 100);
+        } else {
+            renderGantt();
+            setTimeout(scrollToToday, 100);
+        }
     });
 
     // Re-render when crossing the phone/desktop breakpoint (rotation, resize).
