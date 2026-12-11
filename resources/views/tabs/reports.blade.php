@@ -22,7 +22,7 @@
     <div class="bg-white rounded-2xl p-4 sm:p-8 border border-slate-200 shadow-sm print:p-0 print:border-0 print:shadow-none" id="reportPrintArea">
         
         <!-- Document Print Header -->
-        <div class="border-b-2 border-slate-800 pb-5 mb-6 flex items-start justify-between">
+        <div class="border-b-2 border-slate-800 pb-5 mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
                 <span class="text-xs font-extrabold uppercase tracking-widest text-blue-600">Bitmap Automation Engineering</span>
                 <h1 class="text-2xl font-black text-slate-900 mt-0.5">{{ $project->name }}</h1>
@@ -42,20 +42,20 @@
         <!-- 1. Executive Summary Report -->
         <div id="report-exec" class="report-section space-y-6">
             <!-- Overall Status Banner -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                <div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <div class="py-1">
                     <span class="text-[11px] font-bold text-slate-500 uppercase">Overall Completion</span>
                     <div class="text-3xl font-extrabold text-blue-600 mt-1">{{ $stats['overallProgress'] }}%</div>
                 </div>
-                <div>
+                <div class="py-1">
                     <span class="text-[11px] font-bold text-slate-500 uppercase">Total Tasks</span>
                     <div class="text-3xl font-extrabold text-slate-800 mt-1">{{ $stats['totalTasks'] }}</div>
                 </div>
-                <div>
+                <div class="py-1">
                     <span class="text-[11px] font-bold text-slate-500 uppercase">Blocked / On Hold</span>
                     <div class="text-3xl font-extrabold {{ $stats['blockedTasks'] > 0 ? 'text-rose-600' : 'text-slate-800' }} mt-1">{{ $stats['blockedTasks'] }}</div>
                 </div>
-                <div>
+                <div class="py-1">
                     <span class="text-[11px] font-bold text-slate-500 uppercase">Overdue Tasks</span>
                     <div class="text-3xl font-extrabold {{ $stats['overdue']->count() > 0 ? 'text-amber-600' : 'text-slate-800' }} mt-1">{{ $stats['overdue']->count() }}</div>
                 </div>
@@ -65,13 +65,13 @@
             <div>
                 <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Automation Delivery Phases</h3>
                 <div class="border border-slate-200 rounded-xl overflow-x-auto">
-                    <table class="w-full min-w-[560px] text-xs text-left">
+                    <table class="w-full min-w-0 sm:min-w-[560px] text-xs text-left">
                         <thead class="bg-slate-100 border-b border-slate-200 text-slate-700 uppercase font-bold">
                             <tr>
                                 <th class="p-3 w-16">Phase</th>
                                 <th class="p-3">Phase Scope</th>
-                                <th class="p-3 text-center w-24">Tasks</th>
-                                <th class="p-3 text-center w-24">Completed</th>
+                                <th class="p-3 text-center w-24 hidden sm:table-cell">Tasks</th>
+                                <th class="p-3 text-center w-24 hidden sm:table-cell">Completed</th>
                                 <th class="p-3 w-48 text-right">Progress</th>
                             </tr>
                         </thead>
@@ -87,8 +87,8 @@
                                         <div class="font-bold text-slate-900">{{ $phase->name }}</div>
                                         <div class="text-[11px] text-slate-500">{{ $phase->description }}</div>
                                     </td>
-                                    <td class="p-3 text-center font-medium">{{ $pTasks->count() }}</td>
-                                    <td class="p-3 text-center font-bold text-emerald-600">{{ $pTasks->where('status', 'Completed')->count() }}</td>
+                                    <td class="p-3 text-center font-medium hidden sm:table-cell">{{ $pTasks->count() }}</td>
+                                    <td class="p-3 text-center font-bold text-emerald-600 hidden sm:table-cell">{{ $pTasks->where('status', 'Completed')->count() }}</td>
                                     <td class="p-3 text-right">
                                         <div class="flex items-center justify-end gap-2">
                                             <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden">
@@ -120,7 +120,7 @@
                                 <th class="p-2.5">Task Title</th>
                                 <th class="p-2.5 w-24">Priority</th>
                                 <th class="p-2.5 w-28">Status</th>
-                                <th class="p-2.5 w-40">Dates</th>
+                                <th class="p-2.5 w-40 hidden sm:table-cell">Dates</th>
                                 <th class="p-2.5 w-24 text-right">Progress</th>
                             </tr>
                         </thead>
@@ -133,7 +133,7 @@
                                     </td>
                                     <td class="p-2.5">{{ $pt->priority }}</td>
                                     <td class="p-2.5 font-semibold">{{ $pt->status }}</td>
-                                    <td class="p-2.5 text-slate-500">{{ $pt->start_date }} → {{ $pt->due_date }}</td>
+                                    <td class="p-2.5 text-slate-500 hidden sm:table-cell">{{ $pt->start_date }} → {{ $pt->due_date }}</td>
                                     <td class="p-2.5 text-right font-bold">{{ $pt->progress }}%</td>
                                 </tr>
                             @empty
